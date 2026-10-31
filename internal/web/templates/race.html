@@ -1,0 +1,42 @@
+{{template "head" .Name}}
+<a class="back" href="/day/{{.Date}}">← {{longDate .Date}}</a>
+
+<header class="racehead gr-{{.GradeClass}}">
+  <div class="rh-top">
+    <span class="rh-where">{{.Venue}} · {{.Number}}</span>
+    {{if .Grade}}<span class="badge grade-{{.GradeClass}}">{{.Grade}}</span>{{end}}
+    {{if .Class}}<span class="badge">{{.Class}}</span>{{end}}
+  </div>
+  <h1>{{.Name}}</h1>
+  <dl class="stats">
+    <div><dt>Start</dt><dd>{{.StartAt}}</dd></div>
+    <div><dt>Course</dt><dd><span class="chip {{.SurfaceClass}}">{{.Surface}}</span> {{.Distance}}</dd></div>
+    <div><dt>Runners</dt><dd>{{.Runners}}</dd></div>
+  </dl>
+</header>
+
+<h2 class="section-title">Field{{if .Entries}} <span class="count">{{len .Entries}}</span>{{end}}</h2>
+{{if .Entries}}
+<ol class="field">
+  {{range .Entries}}
+  <li class="runner">
+    <span class="bk bk{{.Bracket}}">{{.Number}}</span>
+    <div class="who">
+      <div class="horse">{{.Horse}}</div>
+      <div class="sub">{{.Jockey}} · {{.Weight}} kg</div>
+      <div class="sub dim">{{sexAge .SexAge}} · {{.Trainer}}{{if .Stable}} ({{.Stable}}){{end}}</div>
+    </div>
+    <div class="odds">
+      {{if .Odds}}<span class="odds-val">{{.Odds}}</span>{{if .Popularity}}<small>#{{.Popularity}}</small>{{end}}
+      {{else}}<span class="odds-val dim">–</span><small>odds</small>{{end}}
+    </div>
+  </li>
+  {{end}}
+</ol>
+<p class="muted note">Odds appear once netkeiba publishes them; run <code>keiba sync</code> again to refresh.</p>
+{{else}}
+<p class="muted">No entries stored for this race yet. Run <code>keiba sync {{.Date}}</code>.</p>
+{{end}}
+
+<p class="muted note"><a href="https://en.netkeiba.com/race/shutuba.html?race_id={{.ID}}" rel="noopener">View on netkeiba ↗</a></p>
+{{template "foot"}}

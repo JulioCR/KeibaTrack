@@ -1,0 +1,70 @@
+{{template "head" (printf "Races %s" (longDate .Date))}}
+
+{{if .Dates}}
+<nav class="strip" aria-label="Race days">
+  {{range .Dates}}
+  <a class="chip-day{{if .Active}} active{{end}}" href="/day/{{.Date}}"{{if .Active}} aria-current="page"{{end}}>
+    <span class="cd-wd">{{.Weekday}}</span><span class="cd-d">{{.Day}}</span><span class="cd-m">{{.Month}}</span>
+  </a>
+  {{end}}
+</nav>
+{{end}}
+
+<h1 class="page-title">{{longDate .Date}}</h1>
+
+{{with .Featured}}
+<a class="hero gr-{{.GradeClass}}" href="/race/{{.ID}}">
+  <div class="hero-top">
+    <span class="hero-kicker">Feature race</span>
+    <span class="badge grade-{{.GradeClass}}">{{.Grade}}</span>
+  </div>
+  <div class="hero-name">{{.Name}}</div>
+  <div class="hero-meta">
+    <span>{{.Venue}} {{.Number}}</span>
+    <span>{{.StartAt}}</span>
+    <span class="chip {{.SurfaceClass}}">{{.Surface}} {{.Distance}}</span>
+    <span>{{.Runners}} runners</span>
+  </div>
+</a>
+{{end}}
+
+{{if gt (len .Venues) 1}}
+<div class="tabs" role="tablist">
+  {{range $i, $v := .Venues}}
+  <button type="button" role="tab" class="tab{{if eq $i 0}} active{{end}}" data-target="v-{{$i}}">
+    {{$v.Name}} <span class="count">{{len $v.Races}}</span>
+  </button>
+  {{end}}
+</div>
+{{end}}
+
+<div class="venues">
+{{range $i, $v := .Venues}}
+  <section id="v-{{$i}}" class="venue{{if eq $i 0}} active{{end}}">
+    <h2 class="venue-title">{{$v.Name}}</h2>
+    <ul class="cards">
+    {{range $v.Races}}
+      <li>
+        <a class="card{{if .State}} state-{{.State}}{{end}}" href="/race/{{.ID}}">
+          <div class="when">
+            <span class="time">{{.StartAt}}</span>
+            <span class="rn">{{.Number}}</span>
+          </div>
+          <div class="body">
+            <div class="name">{{.Name}}</div>
+            <div class="tags">
+              {{if .Grade}}<span class="badge grade-{{.GradeClass}}">{{.Grade}}</span>{{end}}
+              {{if .Class}}<span class="badge">{{.Class}}</span>{{end}}
+              <span class="chip {{.SurfaceClass}}">{{.Surface}} {{.Distance}}</span>
+              {{if eq .State "next"}}<span class="badge next">Next</span>{{end}}
+            </div>
+          </div>
+          <div class="side"><span class="num">{{.Runners}}</span><small>runners</small></div>
+        </a>
+      </li>
+    {{end}}
+    </ul>
+  </section>
+{{end}}
+</div>
+{{template "foot"}}
