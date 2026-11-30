@@ -37,6 +37,18 @@ type racePage struct {
 	Entries []netkeiba.Entry
 }
 
+type horsePage struct {
+	netkeiba.Horse
+	Fetched bool // false until `keiba sync-horses` has pulled the profile
+	Races   []horseRaceView
+}
+
+// horseRaceView is a race a horse is entered in, with its number, jockey and weight there.
+type horseRaceView struct {
+	raceView
+	HorseNo, Jockey, Weight string
+}
+
 var gradeRank = map[string]int{"g1": 4, "g2": 3, "g3": 2, "l": 1}
 
 func newRaceView(r netkeiba.Race) raceView {

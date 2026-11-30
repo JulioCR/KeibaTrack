@@ -51,6 +51,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /{$}", s.home)
 	mux.HandleFunc("GET /day/{date}", s.day)
 	mux.HandleFunc("GET /race/{id}", s.race)
+	mux.HandleFunc("GET /horse/{id}", s.horse)
 	return mux
 }
 
@@ -111,6 +112,30 @@ func (s *Server) race(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.render(w, "race.html", racePage{raceView: newRaceView(race), Entries: entries})
+}
+
+func (s *Server) horse(w http.ResponseWriter, r *http.Request) {
+	h, fetched, err := s.store.Horse(r.PathValue("id"))
+	if errors.Is(err, sql.ErrNoRows) {
+		http.NotFound(w, r)
+		return
+	}
+	if err != nil {
+		s.fail(w, err)
+		return
+	}
+	races, err := s.store.RacesOfHorse(h.ID)
+	if err != nil {
+		s.fail(w, err)
+		return
+	}
+	page := horsePage{Horse: h, Fetched: fetched}
+	for _, hr := range races {
+		page.Races = append(page.Races, horseRaceView{
+			raceView: newRaceView(hr.Race), HorseNo: hr.HorseNo, Jockey: hr.Jockey, Weight: hr.Weight,
+		})
+	}
+	s.render(w, "horse.html", page)
 }
 
 func (s *Server) render(w http.ResponseWriter, name string, data any) {

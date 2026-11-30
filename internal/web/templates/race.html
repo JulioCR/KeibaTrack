@@ -22,7 +22,7 @@
   <li class="runner">
     <span class="bk bk{{.Bracket}}">{{.Number}}</span>
     <div class="who">
-      <div class="horse">{{.Horse}}</div>
+      <div class="horse">{{if .HorseID}}<a href="/horse/{{.HorseID}}">{{.Horse}}</a>{{else}}{{.Horse}}{{end}}</div>
       <div class="sub">{{.Jockey}} · {{.Weight}} kg</div>
       <div class="sub dim">{{sexAge .SexAge}} · {{.Trainer}}{{if .Stable}} ({{.Stable}}){{end}}</div>
     </div>

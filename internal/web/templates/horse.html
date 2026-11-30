@@ -1,0 +1,60 @@
+{{template "head" .Name}}
+<a class="back" href="javascript:history.back()">← Back</a>
+
+<header class="racehead horsehead">
+  <div class="rh-top">
+    <span class="rh-where">Horse</span>
+    {{if .Colour}}<span class="chip">{{.Colour}}</span>{{end}}
+    {{if .Sex}}<span class="chip">{{.Sex}}</span>{{end}}
+  </div>
+  <h1>{{.Name}}</h1>
+  {{if .NameJP}}<div class="muted jp">{{.NameJP}}</div>{{end}}
+  {{if .Record}}<div class="record">{{.Record}}</div>{{end}}
+</header>
+
+{{if .Fetched}}
+<h2 class="section-title">Pedigree</h2>
+<div class="pedigree">
+  <div class="ped sire"><small>Sire</small><span>{{.Sire}}</span></div>
+  <div class="ped dam"><small>Dam</small><span>{{if .Dam}}{{.Dam}}{{else}}–{{end}}</span></div>
+  <div class="ped damsire"><small>Dam's sire</small><span>{{.DamSire}}</span></div>
+</div>
+
+<h2 class="section-title">Profile</h2>
+<dl class="facts-list">
+  {{if .Foaled}}<div><dt>Foaled</dt><dd>{{.Foaled}}</dd></div>{{end}}
+  {{if .Trainer}}<div><dt>Trainer</dt><dd>{{.Trainer}}{{if .Stable}} <span class="muted">({{.Stable}})</span>{{end}}</dd></div>{{end}}
+  {{if .Owner}}<div><dt>Owner</dt><dd>{{.Owner}}</dd></div>{{end}}
+  {{if .Breeder}}<div><dt>Breeder</dt><dd>{{.Breeder}}</dd></div>{{end}}
+  {{if .Earnings}}<div><dt>Earnings (JRA)</dt><dd>{{.Earnings}}</dd></div>{{end}}
+  {{if .MajorWin}}<div><dt>Major win</dt><dd>{{.MajorWin}}</dd></div>{{end}}
+</dl>
+{{else}}
+<p class="muted note">Profile not fetched yet. Run <code>keiba sync-horses</code>.</p>
+{{end}}
+
+{{if .Races}}
+<h2 class="section-title">Entered races</h2>
+<ul class="cards">
+  {{range .Races}}
+  <li>
+    <a class="card" href="/race/{{.ID}}">
+      <div class="when">
+        <span class="time">{{.StartAt}}</span>
+        <span class="rn">{{.Number}}</span>
+      </div>
+      <div class="body">
+        <div class="name">{{.Name}}</div>
+        <div class="tags">
+          {{if .Grade}}<span class="badge grade-{{.GradeClass}}">{{.Grade}}</span>{{end}}
+          <span class="chip {{.SurfaceClass}}">{{.Surface}} {{.Distance}}</span>
+          <span class="muted tag-sm">{{.Venue}} · {{longDate .Date}}</span>
+        </div>
+      </div>
+      <div class="side"><span class="num">#{{.HorseNo}}</span><small>{{.Jockey}}</small></div>
+    </a>
+  </li>
+  {{end}}
+</ul>
+{{end}}
+{{template "foot"}}

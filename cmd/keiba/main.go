@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"os"
 	"sort"
+	"time"
 
 	"github.com/julio/keibatrack/internal/netkeiba"
 	"github.com/julio/keibatrack/internal/store"
@@ -15,7 +16,8 @@ import (
 const usage = `usage:
   keiba races [YYYYMMDD]    list the day's races (default 20261101)
   keiba sync [YYYYMMDD]     fetch the day's races into the database
-  keiba serve [addr]        run the website (default 127.0.0.1:8080)
+  keiba sync-horses         fetch profiles of horses racing today or later
+  keiba serve [addr]       run the website (default 127.0.0.1:8080)
   keiba entries <race_id>   list the field for a race`
 
 func main() {
@@ -39,6 +41,8 @@ func main() {
 			date = os.Args[2]
 		}
 		err = syncDay(client, date)
+	case "sync-horses":
+		err = syncHorses(client)
 	case "serve":
 		addr := "127.0.0.1:8080"
 		if len(os.Args) > 2 {
@@ -99,6 +103,41 @@ func syncDay(client *netkeiba.Client, date string) error {
 	}
 	if failed > 0 {
 		return fmt.Errorf("%d of %d races failed", failed, len(races))
+	}
+	return nil
+}
+
+// syncHorses fetches profiles only for horses entered in races from today (JST)
+// on, and skips profiles fetched within the last day.
+func syncHorses(client *netkeiba.Client) error {
+	st, err := store.Open(dbPath())
+	if err != nil {
+		return err
+	}
+	defer st.Close()
+
+	today := time.Now().In(time.FixedZone("JST", 9*60*60)).Format("20060102")
+	ids, err := st.HorsesToFetch(today, 24)
+	if err != nil {
+		return err
+	}
+	fmt.Printf("%d horses to fetch (races from %s)\n", len(ids), today)
+
+	var failed int
+	for i, id := range ids {
+		h, err := client.Horse(id)
+		if err == nil {
+			err = st.UpsertHorse(h)
+		}
+		if err != nil {
+			failed++
+			fmt.Fprintf(os.Stderr, "  %s: %v\n", id, err)
+			continue
+		}
+		fmt.Printf("  [%d/%d] %s (%s x %s)\n", i+1, len(ids), h.Name, h.Sire, h.Dam)
+	}
+	if failed > 0 {
+		return fmt.Errorf("%d of %d horses failed", failed, len(ids))
 	}
 	return nil
 }

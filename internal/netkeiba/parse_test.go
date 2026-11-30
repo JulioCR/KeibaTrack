@@ -46,6 +46,28 @@ func TestParseRaceList(t *testing.T) {
 	}
 }
 
+func TestParseHorse(t *testing.T) {
+	html, err := os.ReadFile("../../testdata/horse.html")
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := ParseHorse(html)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := Horse{
+		Name: "Croix du Nord", NameJP: "クロワデュノール", Colour: "Dark Bay", Sex: "Horse",
+		Foaled: "21 MAR 2022", Sire: "Kitasan Black", SireID: "2012102013", Dam: "Rising Cross",
+		DamSire: "Cape Cross", Owner: "Sunday Racing Co. Ltd.", Trainer: "Takashi Saito",
+		Stable: "Ritto", Breeder: "Northern Farm", Earnings: "¥1,334.95 mil",
+		MajorWin: "'25 TOKYO YUSHUN (JAPANESE DERBY) (G1)",
+		Record:   "7 Wins /11 Starts [11-7-2-0]",
+	}
+	if got != want {
+		t.Errorf("got  %+v\nwant %+v", got, want)
+	}
+}
+
 func TestParseEntries(t *testing.T) {
 	html, err := os.ReadFile("../../testdata/shutuba.html")
 	if err != nil {
